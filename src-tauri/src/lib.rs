@@ -111,7 +111,7 @@ async fn search_news_brave(
     println!("Received query in search_news_brave: {}", query);
     println!("extra_snippets value: {:?}", extra_snippets);
     let client = reqwest::Client::new();
-    let key = std::env::var("BRAVE_API_KEY").expect("BRAVE_API_KEY not set");
+    let key = env!("BRAVE_API_KEY");
 
     // Build query params dynamically
     let mut params: Vec<(&str, String)> = vec![("q", query)];
@@ -180,7 +180,7 @@ async fn search_videos_brave(
 ) -> Result<String, String> {
     println!("Received query in search_videos_brave: {}", query);
     let client = reqwest::Client::new();
-    let key = std::env::var("BRAVE_API_KEY").expect("BRAVE_API_KEY not set");
+    let key = env!("BRAVE_API_KEY");
 
     // Build query params dynamically
     let mut params: Vec<(&str, String)> = vec![("q", query)];
@@ -240,7 +240,7 @@ async fn search_images_brave(
 ) -> Result<String, String> {
     println!("Received query in search_images_brave: {}", query);
     let client = reqwest::Client::new();
-    let key = std::env::var("BRAVE_API_KEY").expect("BRAVE_API_KEY not set");
+    let key = env!("BRAVE_API_KEY");
 
     // Build query params dynamically
     let mut params: Vec<(&str, String)> = vec![("q", query)];
