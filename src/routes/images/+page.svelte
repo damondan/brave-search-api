@@ -17,6 +17,7 @@
 	let leftOpen = $state(false);
 	let isLoading = $state(false);
 	let rightOpen = $state(false);
+	let folderName = $state('');
 
 	function leftSidebar() {
 		leftOpen = !leftOpen;
@@ -45,17 +46,20 @@
 
 		if (imagesSelectionState.selectedImagesResults.length === 0) return;
 
-		let folderName = '';
-		let cleanQuery = query;
-
 		const folderMatch = query.match(/^\*\/([^ ]+)\s*(.*)$/);
-
-		if (folderMatch) {
-			folderName = folderMatch[1];
-			cleanQuery = folderMatch[2] || 'search-results';
+		const downloadFolder = folderName.trim() || (folderMatch?.[1] ?? '');
+		if (
+			downloadFolder === '.' ||
+			downloadFolder === '..' ||
+			/[<>:"/\\|?*]/.test(downloadFolder) ||
+			Array.from(downloadFolder).some((character) => character.charCodeAt(0) < 32)
+		) {
+			alert('Enter a single folder name, such as history.');
+			return;
 		}
 
-		const sanitizedQuery = cleanQuery.replace(/\s+/g, '-').toLowerCase();
+		const cleanQuery = folderMatch ? folderMatch[2] || 'search-results' : query;
+		const sanitizedQuery = cleanQuery.replace(/[<>:"/\\|?*\s]+/g, '-').toLowerCase();
 
 		const content = imagesSelectionState.selectedImagesResults
 			.map((image, i) => {
@@ -71,8 +75,8 @@
 
 		let baseDir = await join(home, 'Media', 'braveSearchApi', 'Images');
 
-		if (folderName) {
-			baseDir = await join(baseDir, folderName);
+		if (downloadFolder) {
+			baseDir = await join(baseDir, downloadFolder);
 		}
 
 		await mkdir(baseDir, { recursive: true });
@@ -101,11 +105,21 @@
 </script>
 
 <div class="flex flex-col">
-	<button
-		class="download-button self-start text-lg text-purple-300 hover:text-purple-600"
-		onclick={downloadResults}
-		>Download
-	</button>
+	<div class="flex-row">
+		<button
+			class="download-button self-start text-lg text-purple-300 hover:text-purple-600 mr-10"
+			onclick={downloadResults}
+			>Download
+		</button>
+		<input
+			id="folderName"
+			type="text"
+			aria-label="Folder Name"
+			placeholder="Folder Name"
+			bind:value={folderName}
+			class="rounded border-2 border-gray-300 p-2 w-48 h-12 placeholder:text-gray-300 placeholder:text-xl text-black"
+		/>
+	</div>
 	<SearchComponent
 		{searchType}
 		onsearchWebResults={placementVoid}
